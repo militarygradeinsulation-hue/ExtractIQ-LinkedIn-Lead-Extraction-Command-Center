@@ -1,0 +1,81 @@
+{
+  "entities": {
+    "Lead": {
+      "title": "Lead",
+      "description": "An extracted B2B lead profile with hygiene status and ICP intelligence",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "firstName": { "type": "string" },
+        "lastName": { "type": "string" },
+        "rawName": { "type": "string" },
+        "jobTitle": { "type": "string" },
+        "company": { "type": "string" },
+        "rawCompany": { "type": "string" },
+        "industry": { "type": "string" },
+        "city": { "type": "string" },
+        "linkedinUrl": { "type": "string" },
+        "quality": { "type": "string" },
+        "qualityScore": { "type": "number" },
+        "rapidFuzzMatchScore": { "type": "number" },
+        "verified": { "type": "boolean" },
+        "extractedAt": { "type": "number" },
+        "icpFitRationale": { "type": "string" },
+        "targetPersona": { "type": "string" },
+        "nextStepAction": { "type": "string" },
+        "sourceUrl": { "type": "string" },
+        "companyDomain": { "type": "string" },
+        "phone": { "type": "string" },
+        "linkedinSummary": { "type": "string" },
+        "techStack": { "type": "array" },
+        "emailPattern": { "type": "string" },
+        "fleetScope": { "type": "string" },
+        "enrichedAt": { "type": "number" }
+      },
+      "required": ["id", "firstName", "lastName", "jobTitle", "company", "linkedinUrl", "quality", "qualityScore"]
+    },
+    "Preset": {
+      "title": "Preset",
+      "description": "Saved extraction query parameter set",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "name": { "type": "string" },
+        "jobTitles": { "type": "string" },
+        "industries": { "type": "string" },
+        "geo": { "type": "string" },
+        "batchSize": { "type": "number" },
+        "alertThreshold": { "type": "number" }
+      },
+      "required": ["id", "name", "jobTitles", "industries"]
+    },
+    "Lineage": {
+      "title": "Lineage",
+      "description": "Audit trail log event for compliance and traceability",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "timestamp": { "type": "number" },
+        "action": { "type": "string" },
+        "operator": { "type": "string" },
+        "status": { "type": "string" },
+        "message": { "type": "string" }
+      },
+      "required": ["id", "timestamp", "action", "operator", "status", "message"]
+    }
+  },
+  "firestore": {
+    "/leads/{leadId}": {
+      "schema": "Lead",
+      "description": "Global cloud lead database synchronized across all users"
+    },
+    "/presets/{presetId}": {
+      "schema": "Preset",
+      "description": "Global extraction presets synchronized across all users"
+    },
+    "/lineage/{lineageId}": {
+      "schema": "Lineage",
+      "description": "Global compliance audit trail synchronized across all users"
+    }
+  }
+}

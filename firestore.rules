@@ -1,0 +1,82 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isValidId(id) {
+      return id is string && id.size() > 0 && id.size() <= 128;
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidLead(data) {
+      return data.keys().hasAll(['id', 'firstName', 'lastName', 'jobTitle', 'company', 'linkedinUrl', 'quality', 'qualityScore'])
+        && data.id is string
+        && data.firstName is string && data.firstName.size() <= 100
+        && data.lastName is string && data.lastName.size() <= 100
+        && data.jobTitle is string && data.jobTitle.size() <= 200
+        && data.company is string && data.company.size() <= 200
+        && data.linkedinUrl is string && data.linkedinUrl.size() <= 300
+        && data.quality in ['high', 'medium', 'low']
+        && data.qualityScore is number && data.qualityScore >= 0 && data.qualityScore <= 100;
+    }
+
+    function isValidPreset(data) {
+      return data.keys().hasAll(['id', 'name', 'jobTitles', 'industries'])
+        && data.id is string
+        && data.name is string && data.name.size() <= 150
+        && data.jobTitles is string && data.jobTitles.size() <= 500
+        && data.industries is string && data.industries.size() <= 500;
+    }
+
+    function isValidLineage(data) {
+      return data.keys().hasAll(['id', 'timestamp', 'action', 'operator', 'status', 'message'])
+        && data.id is string
+        && data.timestamp is number
+        && data.action is string
+        && data.operator is string
+        && data.status in ['success', 'warning', 'info', 'error']
+        && data.message is string && data.message.size() <= 1000;
+    }
+
+    // Global connection test collection
+    match /test/{docId} {
+      allow read, write: if true;
+    }
+
+    // Leads collection: synchronized live cloud storage
+    match /leads/{leadId} {
+      allow read: if true;
+      allow create: if isValidId(leadId) && isValidLead(incoming());
+      allow update: if isValidId(leadId) && isValidLead(incoming());
+      allow delete: if isValidId(leadId);
+    }
+
+    // Presets collection: shared search criteria
+    match /presets/{presetId} {
+      allow read: if true;
+      allow create: if isValidId(presetId) && isValidPreset(incoming());
+      allow update: if isValidId(presetId) && isValidPreset(incoming());
+      allow delete: if isValidId(presetId);
+    }
+
+    // Lineage audit trail: append and read
+    match /lineage/{lineageId} {
+      allow read: if true;
+      allow create: if isValidId(lineageId) && isValidLineage(incoming());
+      allow update: if false; // Audit logs are immutable
+      allow delete: if true;  // Allowed when clearing session data
+    }
+
+    // Users collection for Google Auth profiles
+    match /users/{userId} {
+      allow read: if true;
+      allow write: if request.auth != null && request.auth.uid == userId;
+    }
+  }
+}

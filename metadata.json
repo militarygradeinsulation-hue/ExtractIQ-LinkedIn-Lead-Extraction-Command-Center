@@ -1,0 +1,6 @@
+{
+  "name": "ExtractIQ — LinkedIn Lead Extraction Command Center",
+  "description": "Enterprise LinkedIn lead extraction command center with Celery task monitoring, RapidFuzz deduplication, RBAC controls, and multi-format exports.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
